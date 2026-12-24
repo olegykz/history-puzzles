@@ -1,0 +1,117 @@
+/* Тетрадь в клетку днём, школьная доска ночью. */
+:root {
+  color-scheme: light dark;
+  --paper: #fafaf4; --rule: #dbe7ef; --sheet: #ffffff; --line: #8fa9bd; --edge: #33424f;
+  --text: #26303a; --soft: #5b6873; --ink: #1c3f94; --margin: #e08b82;
+  --select: #ffe98a; --cross: #eef4fa; --bad: #c22b26; --bad-bg: #fde3e0; --hint: #cdeccf;
+  --button: #ffffff; --main: #1c3f94; --main-text: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #17251f; --rule: #1e3029; --sheet: #1d2e27; --line: #54705f; --edge: #a9c2b3;
+    --text: #e8efea; --soft: #a5b7ac; --ink: #ffe7a0; --margin: #7d4a44;
+    --select: #5b6a2c; --cross: #263b32; --bad: #ff9c8f; --bad-bg: #55302c; --hint: #2f6143;
+    --button: #22362e; --main: #ffe7a0; --main-text: #1d2a24;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; color: var(--text); background-color: var(--paper);
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 24px 24px;
+  font: 16px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.page { max-width: 1000px; margin: 0 auto; padding: 24px 16px 40px; }
+h1 { font: 700 34px/1.15 Georgia, "PT Serif", "Times New Roman", serif; margin: 4px 0 8px; }
+h2 { font: 700 20px/1.3 Georgia, "PT Serif", "Times New Roman", serif; margin: 0 0 8px; }
+p { margin: 0 0 10px; }
+a { color: var(--ink); text-underline-offset: 3px; }
+.lead { max-width: 60ch; }
+.note { color: var(--soft); font-size: 14px; }
+:focus-visible { outline: 3px solid var(--margin); outline-offset: 2px; }
+
+button {
+  font: inherit; color: var(--text); background: var(--button); border: 1px solid var(--line);
+  border-radius: 6px; min-height: 44px; padding: 8px 14px; cursor: pointer; touch-action: manipulation;
+}
+button:hover:not(:disabled) { border-color: var(--edge); }
+button:disabled { opacity: .45; cursor: default; }
+button.main { background: var(--main); border-color: var(--main); color: var(--main-text); font-weight: 600; }
+button[aria-pressed="true"] { background: var(--select); border-color: var(--edge); }
+
+/* Страница игры */
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; }
+.sizes { display: flex; }
+.sizes button { border-radius: 0; margin-left: -1px; padding: 8px 12px; }
+.sizes button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.sizes button:last-child { border-radius: 0 6px 6px 0; }
+
+.game { display: grid; grid-template-columns: auto minmax(260px, 1fr); gap: 20px 36px; align-items: start; }
+.board {
+  --cell: clamp(26px, calc((100vw - 32px) / var(--tracks)), 54px);
+  display: grid; width: max-content; user-select: none; -webkit-user-select: none;
+}
+.board [data-pos] { display: grid; place-items: center; position: relative; font-size: calc(var(--cell) * .56); line-height: 1; }
+.board [data-pos]:focus-visible { outline-offset: -3px; z-index: 2; }
+.clue { color: var(--text); font-weight: 600; font-size: calc(var(--cell) * .44) !important; }
+.heading { display: grid; place-items: center; font-size: calc(var(--cell) * .36); color: var(--soft); }
+.clue.done { color: var(--soft); opacity: .55; font-weight: 400; }
+.board .clue.over { color: var(--bad); }
+.clue.near { background: var(--cross); border-radius: 4px; }
+.editing .clue { background: var(--sheet); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; border-radius: 0; }
+.cell { background: var(--sheet); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--ink); cursor: pointer; font-weight: 500; }
+.cell.top { border-top: 2px solid var(--edge); } .cell.left { border-left: 2px solid var(--edge); }
+.cell.bottom { border-bottom: 2px solid var(--edge); } .cell.right { border-right: 2px solid var(--edge); }
+.editing .cell { cursor: default; }
+.cell.near { background: var(--cross); }
+.cell.blank { color: var(--soft); font-weight: 400; font-size: calc(var(--cell) * .4) !important; }
+.board .hinted { background: var(--hint); }
+.board .bad { background: var(--bad-bg); color: var(--bad); }
+.board .picked { background: var(--select); }
+.board .picked.bad { box-shadow: inset 0 0 0 3px var(--bad); }
+.notes { position: absolute; inset: 2px; display: grid; grid-template-columns: repeat(3, 1fr); place-items: center; font-size: calc(var(--cell) * .24); color: var(--soft); font-weight: 400; }
+
+.status { min-height: 58px; padding: 8px 0 8px 14px; border-left: 3px solid var(--margin); margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; background: var(--paper); }
+.status button { min-height: 40px; padding: 6px 12px; }
+.keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 420px; margin-bottom: 14px; }
+.digits { grid-template-columns: repeat(var(--n), 1fr); gap: 6px; margin-bottom: 8px; }
+.keys button { padding: 8px 2px; }
+.keys .digit { font-size: 22px; font-weight: 600; color: var(--ink); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; max-width: 420px; }
+.rules { max-width: 65ch; margin-top: 32px; padding: 14px 16px; background: var(--paper); border-left: 3px solid var(--margin); }
+.rules h2:not(:first-child) { margin-top: 18px; }
+.rules ul { margin: 0 0 10px; padding-left: 20px; }
+.sample { display: inline-grid; grid-template-columns: 30px repeat(6, 34px) 30px; margin: 4px 0 10px; text-align: center; line-height: 34px; }
+.sample span { background: var(--sheet); border: 1px solid var(--line); margin-left: -1px; color: var(--ink); }
+.sample .seen { background: var(--select); }
+.sample b { font-weight: 600; }
+footer { margin-top: 28px; }
+
+/* Главная */
+.card { display: flex; gap: 24px; align-items: center; max-width: 640px; margin: 24px 0; padding: 20px; background: var(--sheet); border: 1px solid var(--line); border-left: 3px solid var(--margin); color: inherit; text-decoration: none; }
+.card:hover { border-color: var(--edge); border-left-color: var(--margin); }
+.card h2 { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.card p { margin: 0; }
+.card svg { flex: none; width: 112px; height: 112px; }
+
+@media (max-width: 1000px) {
+  .page { padding: 14px 16px 32px; }
+  h1 { font-size: 28px; }
+  .game { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .board { margin: 0 auto; }
+  .bar { margin: 12px 0; }
+  .bar { gap: 4px 8px; }
+  .keys, .actions { max-width: none; }
+  .keys button { font-size: clamp(13px, 4vw, 16px); }
+  .keys .digit { font-size: 22px; }
+  .lead .more { display: none; }
+  /* Цифры сразу под полем и не прыгают, когда меняется сообщение. */
+  .panel { display: flex; flex-direction: column; }
+  .panel .status { order: 1; min-height: 112px; align-content: center; }
+  .panel .actions { order: 2; }
+}
+@media (max-width: 500px) {
+  .card { gap: 14px; padding: 14px; align-items: flex-start; }
+  .card svg { width: 88px; height: 88px; }
+}

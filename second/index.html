@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вторая встречная</title>
+<meta name="description" content="Числовая головоломка: восстановите поле по вторым цифрам, видимым с каждого края. Вариант головоломки Easy as ABC.">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<main class="page">
+  <a href="../index.html">Все головоломки</a>
+  <h1>Вторая встречная</h1>
+  <p class="lead"><span id="summary"></span> <span class="more">Число на краю – вторая цифра, которую видно с этой стороны.</span></p>
+
+  <div id="game"></div>
+
+  <section class="rules">
+    <h2>Правила</h2>
+    <ul>
+      <li>В каждой строке и каждом столбце все цифры стоят ровно по одному разу, ещё одна клетка остаётся пустой.</li>
+      <li>Число на краю показывает вторую цифру, которую встретишь с этой стороны. Пустая клетка пропускается и не считается.</li>
+      <li>Если числа на краю нет, про эту сторону ничего не известно.</li>
+    </ul>
+    <div class="sample" role="img" aria-label="Пример строки: 4, пусто, 2, 5, 1, 3. Слева число 2, справа число 1.">
+      <b>2</b><span>4</span><span>&nbsp;</span><span class="seen">2</span><span>5</span><span class="seen">1</span><span>3</span><b>1</b>
+    </div>
+    <h2>С чего начать</h2>
+    <p>Число с края никогда не стоит в первой клетке. Оно либо во второй, либо в третьей, а в третьей – только если одна из первых двух пустая. Пустая клетка в линии всего одна, поэтому хотя бы с одной стороны число стоит ровно во второй клетке.</p>
+    <p>У каждой новой задачи одно решение, и до него можно дойти без угадывания. На среднем и сложном уровнях часть чисел на краях убрана. Знаком × удобно отмечать клетки, которые точно пустые.</p>
+    <p class="note">С клавиатуры: стрелки, цифры, пробел – пустая клетка, Backspace – стереть, N – заметки, Ctrl+Z или Cmd+Z – отменить.</p>
+  </section>
+  <footer class="note">По мотивам моей программы-решателя «Вторая встречная», апрель 2006 года. Сама головоломка известна в мире как вариант <a href="https://wiki.logic-masters.de/index.php/As_easy_as_ABC/en">Easy as ABC</a>, где на краю стоит вторая буква. Олег Яковенко</footer>
+</main>
+<script src="../js/core.js"></script>
+<script src="../js/ends.js"></script>
+<script src="../js/game.js"></script>
+<script src="../js/ends-page.js"></script>
+<script>startEnds(2);</script>
+</body>
+</html>
